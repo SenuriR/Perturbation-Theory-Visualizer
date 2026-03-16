@@ -99,6 +99,15 @@ function App() {
 
     const traces = []
 
+    const colors = [
+      "#2B6CFF",
+      "#5A8CFF",
+      "#88A9FF",
+      "#AFC4FF",
+      "#C9D7FF",
+      "#DDE5FF"
+    ]
+
     for (let level = 0; level < levelsToShow; level++) {
 
       const energies = spectra.map(row => row[level])
@@ -107,7 +116,7 @@ function App() {
         x: lambdas,
         y: energies,
         mode: "lines",
-        line: { width: 2 },
+        line: { width: 2, color: colors[level] },
         name: `n=${level}`
       })
     }
@@ -119,7 +128,11 @@ function App() {
       x: Array(levelsToShow).fill(lambda),
       y: currentEnergies,
       mode: "markers",
-      marker: { size: 10, color: "#2B6CFF" },
+      marker: {
+        size: 10,
+        color: "#2B6CFF",
+        line: { color: "white", width: 1 }
+      },
       name: "Current Energies"
     })
 
@@ -127,11 +140,27 @@ function App() {
       plotRef.current,
       traces,
       {
-        title: "",
-        xaxis: { title: "Perturbation Strength λ" },
-        yaxis: { title: "Energy" },
         height: 450,
-        margin: { t: 20 }
+        paper_bgcolor: "white",
+        plot_bgcolor: "white",
+
+        margin: { t: 20, r: 20, l: 50, b: 50 },
+
+        xaxis: {
+          title: "Perturbation Strength λ",
+          gridcolor: "#eeeeee",
+          zeroline: false
+        },
+
+        yaxis: {
+          title: "Energy",
+          gridcolor: "#eeeeee",
+          zeroline: false
+        },
+
+        legend: {
+          bgcolor: "rgba(0,0,0,0)"
+        }
       },
       { responsive: true }
     )
@@ -150,11 +179,9 @@ function App() {
 
     <div className="container">
 
-      {/* Hero header matching portfolio */}
-
       <section className="hero">
 
-        <h1>Perturbation Theory Visualizer</h1>
+        <h1 style={{ color: "#2B6CFF" }}>Perturbation Theory Visualizer</h1>
 
         <p className="tagline">
           Interactive exploration of quantum perturbation theory using the anharmonic oscillator.
@@ -162,103 +189,108 @@ function App() {
 
       </section>
 
-      {/* Main content grid */}
+      <section className="work-section">
 
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "1fr 1.4fr",
-          gap: "40px",
-          marginTop: "60px"
-        }}
-      >
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "1fr 1.4fr",
+            gap: "40px"
+          }}
+        >
 
-        {/* THEORY CARD */}
+          {/* THEORY CARD */}
 
-        <div className="card">
+          <div className="card">
 
-          <h3 style={{ marginBottom: 20 }}>Live Theory</h3>
+            <h3 style={{ color: "#2B6CFF" }}>Live Theory</h3>
 
-          <div style={{ marginBottom: 25 }}>
+            <div style={{ marginTop: 15, marginBottom: 25 }}>
 
-            <label style={{ marginRight: 10 }}>Energy level n:</label>
+              <label style={{ marginRight: 10 }}>Energy level n:</label>
 
-            <input
-              type="number"
-              min="0"
-              max={levelsToShow - 1}
-              value={nLevel}
-              onChange={(e) => setNLevel(parseInt(e.target.value))}
+              <input
+                type="number"
+                min="0"
+                max={levelsToShow - 1}
+                value={nLevel}
+                onChange={(e) => setNLevel(parseInt(e.target.value))}
+                style={{
+                  width: 60,
+                  padding: 6,
+                  borderRadius: 6,
+                  border: "1px solid #eee"
+                }}
+              />
+
+            </div>
+
+            <BlockMath math={`H(\\lambda) = H_0 + \\lambda V`} />
+
+            <BlockMath math={`H(${lambda.toFixed(2)}) = H_0 + ${lambda.toFixed(2)}x^4`} />
+
+            <h3 style={{ color: "#2B6CFF", marginTop: 25 }}>First Order Perturbation</h3>
+
+            <BlockMath math={`E_n(\\lambda) \\approx E_n^{(0)} + \\lambda \\langle n|x^4|n\\rangle`} />
+
+            <BlockMath math={`E_{${nExample}}^{(0)} = ${E0.toFixed(2)}`} />
+
+            <BlockMath math={`\\langle ${nExample}|x^4|${nExample}\\rangle = ${expectation.toFixed(3)}`} />
+
+            <BlockMath math={`E_{${nExample}}(${lambda.toFixed(2)}) \\approx ${prediction.toFixed(3)}`} />
+
+            <h3 style={{ color: "#2B6CFF", marginTop: 25 }}>Exact Numerical Energy</h3>
+
+            <BlockMath math={`E_{${nExample}}(${lambda.toFixed(2)}) = ${exact.toFixed(3)}`} />
+
+          </div>
+
+          {/* VISUALIZATION CARD */}
+
+          <div className="card">
+
+            <h3 style={{ color: "#2B6CFF" }}>Energy Spectrum</h3>
+
+            <div
               style={{
-                width: 60,
-                padding: 6,
-                borderRadius: 6,
-                border: "1px solid #eee"
+                display: "flex",
+                color: "#2B6CFF",
+                alignItems: "center",
+                gap: "15px",
+                marginTop: "15px",
+                marginBottom: "20px"
+              }}
+            >
+
+              <span style={{ color: "#2B6CFF" }}>λ</span>
+
+              <input
+                type="range"
+                min="0"
+                max="1"
+                step="0.01"
+                value={lambda}
+                onChange={(e) => setLambda(parseFloat(e.target.value))}
+                style={{ flex: 1 }}
+              />
+
+              <span style={{ color: "#2B6CFF" }}>{lambda.toFixed(2)}</span>
+
+            </div>
+
+            <div
+              ref={plotRef}
+              style={{
+                width: "100%",
+                height: "450px"
               }}
             />
 
           </div>
 
-          <BlockMath math={`H(\\lambda) = H_0 + \\lambda V`} />
-
-          <BlockMath math={`H(${lambda.toFixed(2)}) = H_0 + ${lambda.toFixed(2)}x^4`} />
-
-          <h3 style={{ marginTop: 30 }}>First Order Perturbation</h3>
-
-          <BlockMath math={`E_n(\\lambda) \\approx E_n^{(0)} + \\lambda \\langle n|x^4|n\\rangle`} />
-
-          <BlockMath math={`E_{${nExample}}^{(0)} = ${E0.toFixed(2)}`} />
-
-          <BlockMath math={`\\langle ${nExample}|x^4|${nExample}\\rangle = ${expectation.toFixed(3)}`} />
-
-          <BlockMath math={`E_{${nExample}}(${lambda.toFixed(2)}) \\approx ${prediction.toFixed(3)}`} />
-
-          <h3 style={{ marginTop: 30 }}>Exact Numerical Energy</h3>
-
-          <BlockMath math={`E_{${nExample}}(${lambda.toFixed(2)}) = ${exact.toFixed(3)}`} />
-
         </div>
 
-        {/* VISUALIZATION CARD */}
-
-        <div className="card">
-
-          <h3 style={{ marginBottom: 20 }}>Energy Spectrum</h3>
-
-          <div style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "15px",
-            marginBottom: "20px"
-          }}>
-
-            <span>λ</span>
-
-            <input
-              type="range"
-              min="0"
-              max="1"
-              step="0.01"
-              value={lambda}
-              onChange={(e) => setLambda(parseFloat(e.target.value))}
-              style={{ flex: 1 }}
-            />
-
-            <span>{lambda.toFixed(2)}</span>
-
-          </div>
-
-          <div
-            ref={plotRef}
-            style={{
-              width: "100%",
-              height: "450px"
-            }}
-          />
-
-        </div>
-
-      </div>
+      </section>
 
     </div>
   )
